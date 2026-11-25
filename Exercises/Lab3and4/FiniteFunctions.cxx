@@ -62,8 +62,23 @@ Integration by hand (output needed to normalise function when plotting)
 ###################
 */ 
 double FiniteFunction::integrate(int Ndiv){ //private
-  //ToDo write an integrator
-  return -99;  
+  
+  double step = (m_RMax - m_RMin) / Ndiv; // Width of each bin
+  double total = 0.0; // Define total integral
+  double x_lo, x_hi; // Define low and high bin edge
+
+  // Loop over all bins
+  for (int i = 0; i < Ndiv; i++) {
+
+    x_lo = m_RMin + i * step; // Low bin edge
+    x_hi = x_lo + step; // High bin edge
+    
+    // Add area of function across bin to total with trapezium rule
+    total += 0.5 * step * (this->callFunction(x_lo) + this->callFunction(x_hi));
+
+  }
+
+  return total;  
 }
 double FiniteFunction::integral(int Ndiv) { //public
   if (Ndiv <= 0){
