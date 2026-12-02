@@ -2,7 +2,9 @@
 #include <string>
 #include <vector>
 #include "FiniteFunctions.h"
-#include <filesystem> //To check extensions in a nice way
+#include <filesystem>
+#include <random>
+#include <algorithm>
 
 #include "gnuplot-iostream.h" //Needed to produce plots (not part of the course) 
 
@@ -95,7 +97,61 @@ double FiniteFunction::integral(int Ndiv) { //public
 
 /*
 ###################
-//Helper functions 
+Sampling (Metropolis algorithm)
+###################
+*/
+std::vector<double> FiniteFunction::sample(int Nsamples, double proposalWidth, unsigned int seed){
+
+  std::vector<double> samples; // Holder for sampled points
+
+  // Check for invalid inputs
+  if (Nsamples <= 0 || proposalWidth <= 0){
+    std::cout << "Invalid inputs to sample (need Nsamples > 0 and proposalWidth > 0), returning no samples" << std::endl;
+    m_AcceptanceRate = 0.0;
+    return samples;
+  }
+  samples.reserve(Nsamples);
+
+  std::mt19937 rng(seed); // Seeded generator so results are reproducible
+  std::uniform_real_distribution<double> uniformRange(m_RMin, m_RMax); // For starting point
+  std::uniform_real_distribution<double> uniform01(0.0, 1.0); // For accept/reject test
+  std::normal_distribution<double> proposal(0.0, proposalWidth); // Proposal step (added to x_i)
+
+  // Starting point x_0 drawn uniformly within the range of the function
+  double x = uniformRange(rng);
+  double fx = this->callFunction(x);
+  int nAccepted = 0;
+
+  for (int i = 0; i < Nsamples; i++){
+
+    // Propose y from a normal distribution centred on x_i
+    double y = x + proposal(rng);
+
+    // A = min(f(y)/f(x_i), 1). Outside the range f(y) = 0, so y is always rejected
+    double fy = (y < m_RMin || y > m_RMax) ? 0.0 : this->callFunction(y);
+    double A = (fx > 0.0) ? std::min(fy / fx, 1.0) : 1.0; // If f(x_i) = 0 always move on
+
+    // Accept y if T < A, with T uniform in [0,1]
+    double T = uniform01(rng);
+    if (T < A){
+      // Accepted, so x_{i+1} = y
+      x = y;
+      fx = fy;
+      nAccepted++;
+    }
+    // Otherwise x_{i+1} = x_i. Either way, record the current point
+    samples.push_back(x);
+  }
+
+  m_AcceptanceRate = (double)nAccepted / Nsamples;
+  return samples;
+}
+
+double FiniteFunction::acceptanceRate() {return m_AcceptanceRate;};
+
+/*
+###################
+//Helper functions
 ###################
 */
 // Generate paths from user defined stem

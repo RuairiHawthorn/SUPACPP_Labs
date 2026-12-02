@@ -65,7 +65,5 @@ int main(){
     crystalFunction.plotFunction(); // Plot Crystal Ball function
     crystalFunction.printInfo(); // Print Crystal Ball function info
 
-    
-
     return 0;
 }

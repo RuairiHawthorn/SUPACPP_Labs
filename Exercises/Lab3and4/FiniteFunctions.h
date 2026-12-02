@@ -24,6 +24,10 @@ public:
   virtual void printInfo(); //Dump parameter info about the current function (Overridable)
   virtual double callFunction(double x); //Call the function with value x (Overridable)
 
+  //Sample Nsamples points from the function using the Metropolis algorithm
+  std::vector<double> sample(int Nsamples, double proposalWidth, unsigned int seed = 12345);
+  double acceptanceRate(); //Fraction of proposals accepted in the last call to sample
+
   //Protected members can be accessed by child classes but not users
 protected:
   double m_RMin;
@@ -38,7 +42,8 @@ protected:
   std::vector< std::pair<double,double> > m_function_scan; //holder for data from scanFunction (slight hack needed to plot function in gnuplot)
   bool m_plotfunction = false; //Flag to determine whether to plot function
   bool m_plotdatapoints = false; //Flag to determine whether to plot input data
-  bool m_plotsamplepoints = false; //Flag to determine whether to plot sampled data 
+  bool m_plotsamplepoints = false; //Flag to determine whether to plot sampled data
+  double m_AcceptanceRate = 0.0; //Acceptance rate from the last call to sample
   double integrate(int Ndiv);
   std::vector< std::pair<double, double> > makeHist(std::vector<double> &points, int Nbins); //Helper function to turn data points into histogram with Nbins
   void checkPath(std::string outstring); //Helper function to ensure data and png paths are correct
